@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kerbside Karting</title>
+<meta name="claude:search" content="Kerbside Karting, a realistic 3D go-kart racing game. Drive a 125cc or rental kart round an 840 metre circuit against AI rivals, from a cockpit view with the driver's arms on the wheel, or chase, nose and TV cameras. Karting simulator, kart racer, racing game in the style of KartKraft. Sunny trackside look with red and white kerbs and tyre walls.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#17181a;color:#f3f1ec;font:500 18px/1.35 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,select{font:inherit;color:inherit}
+.b{font-weight:700}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;background:#17181a;text-align:center;z-index:9}
+#load h1{font-size:44px;line-height:1}
+#bar{width:260px;height:8px;background:repeating-linear-gradient(90deg,#d8251f 0 26px,#f3f1ec 26px 52px);clip-path:inset(0 100% 0 0);transition:clip-path .3s}
+#menu{position:fixed;inset:0 auto 0 0;width:min(430px,100%);padding:clamp(18px,4vh,44px) 32px;background:rgba(20,21,23,.90);overflow:auto;display:flex;flex-direction:column;gap:clamp(10px,2vh,20px);touch-action:pan-y}
+#menu::after{content:"";position:absolute;inset:0 0 0 auto;width:10px;background:repeating-linear-gradient(#d8251f 0 44px,#f3f1ec 44px 88px)}
+#menu h1{font-size:clamp(46px,8vh,68px);line-height:.88;font-weight:700}
+#menu p{color:#c4c1b9;font-size:18px}
+.opt{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px}
+.opt>span{color:#c4c1b9}
+.seg{display:flex;gap:3px}
+.seg button{flex:1;min-height:42px;background:#2f3134;border:0;cursor:pointer;font-size:18px;padding:0 6px}
+.seg button:hover{background:#3d4044}
+.seg button[aria-pressed=true]{background:#f3f1ec;color:#17181a;font-weight:700}
+#teams{flex-wrap:wrap}
+#teams button{flex:1 0 20%;color:#fff;font-weight:700;min-height:38px;background:var(--c);opacity:.62}
+#teams button[aria-pressed=true]{opacity:1;background:var(--c);color:#fff;outline:3px solid #f3f1ec;outline-offset:-3px}
+.go{min-height:58px;border:0;background:#d8251f;color:#fff;font-size:27px;font-weight:700;cursor:pointer}
+.go:hover{background:#ef3a30}
+.alt{min-height:46px;border:2px solid #6b6d70;background:none;cursor:pointer;padding:0 18px}
+.alt:hover{border-color:#f3f1ec}
+:focus-visible{outline:3px solid #ffd31a;outline-offset:2px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:17px;color:#c4c1b9}
+.keys b{color:#f3f1ec}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.75);font-variant-numeric:tabular-nums}
+#pos{position:absolute;left:26px;top:20px;display:flex;gap:26px}
+#pos div{font-size:21px}
+#pos b{font-size:54px;line-height:.9;display:block}
+#pos small{font-size:26px;font-weight:500}
+#times{position:absolute;right:26px;top:20px;text-align:right;font-size:21px}
+#times b{font-size:44px;line-height:1;display:block}
+#delta{display:inline-block;padding:0 8px;font-weight:700;font-size:24px;text-shadow:none}
+#tower{position:absolute;left:26px;top:112px;list-style:none;padding:0;font-size:19px;width:176px}
+#tower li{display:flex;gap:8px;background:rgba(20,21,23,.62);padding:2px 8px 2px 0;margin-bottom:2px;text-shadow:none}
+#tower li.me{background:#f3f1ec;color:#17181a;font-weight:700}
+#tower i{width:7px;margin:-2px 0}
+#tower span:last-child{margin-left:auto}
+#dash{position:absolute;right:26px;bottom:20px;width:230px;text-align:right}
+#dash b{font-size:84px;line-height:.8}
+#rpm{height:14px;margin-top:10px;background:rgba(20,21,23,.6);position:relative;overflow:hidden}
+#rpm i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(90deg,#f3f1ec 0 70%,#ffd31a 70% 88%,#d8251f 88%)}
+#ped{display:flex;gap:4px;margin-top:4px}
+#ped i{flex:1;height:5px;background:#5fc25a;transform-origin:right}
+#ped i+i{background:#d8251f;transform-origin:left}
+#map{position:absolute;left:20px;bottom:16px;width:240px;height:150px}
+#msg{position:absolute;left:50%;top:21%;transform:translateX(-50%);font-size:46px;font-weight:700;text-align:center;white-space:nowrap}
+#msg small{display:block;font-size:24px;font-weight:500}
+#lights{position:absolute;left:50%;top:9%;transform:translateX(-50%);display:flex;gap:10px;background:#101113;padding:10px 14px}
+#lights i{width:44px;height:44px;border-radius:50%;background:#2a1211}
+#lights i.on{background:#ff2a1c;box-shadow:0 0 22px #ff2a1c}
+.panel{position:fixed;inset:0;display:grid;place-content:center;background:rgba(15,16,18,.55)}
+.panel>div{background:#17181a;padding:30px 34px;width:min(540px,94vw);display:grid;gap:16px;max-height:94vh;overflow:auto}
+.panel h2{font-size:44px;line-height:1}
+.panel table{border-collapse:collapse;width:100%;font-size:20px;font-variant-numeric:tabular-nums}
+.panel td,.panel th{padding:5px 8px;text-align:right;font-weight:500}
+.panel th{color:#c4c1b9}
+.panel :is(td,th):nth-child(-n+2){text-align:left}
+.panel tr.me td{background:#f3f1ec;color:#17181a;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+#touch{position:fixed;inset:auto 0 0 0;height:46%;display:none;pointer-events:none}
+#touch button{position:absolute;bottom:26px;width:88px;height:88px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,21,23,.35);font-size:20px;font-weight:700;pointer-events:auto;touch-action:none}
+#touch button.dn{background:rgba(243,241,236,.45)}
+#tp{position:fixed;right:14px;top:50%;pointer-events:auto;width:52px;height:52px}
+body.touch.play #touch{display:block}
+body.touch #dash{bottom:auto;top:112px}body.touch #dash b{font-size:52px}body.touch #map{display:none}body.touch #tower{display:none}
+@media(max-width:760px){#map{width:150px;height:94px}#tower{display:none}#dash b{font-size:60px}#dash{width:160px}#times b{font-size:32px}#pos b{font-size:40px}#msg{font-size:32px}}
+@media(max-height:760px){#menu .keys{font-size:16px}#menu{gap:9px;padding-block:14px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <div id="pos"><div>Position<b><span id="hp">1</span><small id="hn">/6</small></b></div><div>Lap<b><span id="hl">1</span><small id="hm">/3</small></b></div></div>
+  <ol id="tower"></ol>
+  <div id="times"><b id="ht">0:00.00</b><span id="delta"></span><div>Last <span id="hlast">–</span></div><div>Best <span id="hbest">–</span></div></div>
+  <canvas id="map" width="480" height="300"></canvas>
+  <div id="dash"><b id="hs">0</b> km/h<div id="rpm"><i></i></div><div id="ped"><i></i><i></i></div></div>
+  <div id="msg"></div><div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div id="touch"><button data-k="l" style="left:20px" aria-label="Steer left">◀</button><button data-k="r" style="left:122px" aria-label="Steer right">▶</button><button data-k="b" style="right:122px">Brake</button><button data-k="t" style="right:20px">Go</button><button id="tp" style="bottom:auto;left:auto" aria-label="Change camera">Cam</button></div>
+<section id="menu" hidden>
+  <h1>Kerbside Karting</h1>
+  <p id="rec">An 842 m circuit. Follow the dark line and use the kerbs.</p>
+  <div class="opt"><span>Kart</span><div class="seg" id="o-cls"><button data-v="rental">Rental</button><button data-v="race">Race 125</button></div></div>
+  <div class="opt"><span>Colours</span><div class="seg" id="teams"></div></div>
+  <div class="opt"><span>Rivals</span><div class="seg" id="o-rivals"><button data-v="0">None</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div></div>
+  <div class="opt"><span>Pace</span><div class="seg" id="o-level"><button data-v="0">Easy</button><button data-v="1">Club</button><button data-v="2">Pro</button></div></div>
+  <div class="opt"><span>Laps</span><div class="seg" id="o-laps"><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div></div>
+  <div class="opt"><span>Driving aids</span><div class="seg" id="o-assist"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="opt"><span>Graphics</span><div class="seg" id="o-gfx"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button></div></div>
+  <button class="go" id="go">Go to the grid</button>
+  <div class="keys"><b>Arrows or WASD</b><span>steer, throttle, brake</span><b>C</b><span>change camera</span><b>B</b><span>look behind</span><b>T</b><span>put the kart back on track</span><b>M</b><span>mute</span><b>Esc</b><span>pause</span><b>Gamepad</b><span>stick and triggers</span></div>
+</section>
+<div class="panel" id="pause" hidden><div><h2>Paused</h2><div class="row"><button class="go" id="res">Resume</button></div><div class="row"><button class="alt" id="again">Restart race</button><button class="alt" id="quit">Back to menu</button></div></div></div>
+<div class="panel" id="done" hidden><div><h2 id="dt"></h2><table id="tb"></table><div class="row"><button class="go" id="again2">Race again</button><button class="alt" id="quit2">Back to menu</button></div></div></div>
+<div id="load"><h1>Kerbside Karting</h1><div id="bar"></div><p id="lt">Unpacking the kart</p></div>
+<!--DATA-->
+</body>
+</html>

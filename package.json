@@ -1,0 +1,23 @@
+{
+  "name": "kerbside-karting",
+  "version": "1.0.0",
+  "description": "Realistic browser go-karting game (Three.js + Blender assets)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "restore-assets": "node scripts/restore-assets.mjs",
+    "test": "node src/test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}

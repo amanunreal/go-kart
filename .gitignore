@@ -1,0 +1,9 @@
+node_modules/
+out/
+*.blend1
+.DS_Store
+# binary assets restored from assets-packed/ (remove these lines to commit binaries directly)
+assets/*.glb
+assets/*.jpg
+assets/*.png
+assets/*.webp
