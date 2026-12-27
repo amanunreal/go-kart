@@ -178,3 +178,52 @@ unchanged (same numbers as stage 7). Built 9.32 MB, sha256 4228ce0e...,
 copied to index.html, kerbside-source/index.html and
 ~/workspace/your_files/go-kart-game/index.html (+ stage7/8 shots,
 shot-driving/cockpit updated to stage 8). Not sent to Vatsal.
+
+## Stage 9 (27 Dec 2026, material only, no grade/framing)
+Actual GLB identification (diagnostic hide-by-material in cockpit pose +
+GLB parse): silver nose lettering = body mesh / paint material / nose-cone
+loft, livery-atlas UV u .39-1.0, v .586-.801 (TORQLUBE); stage 7/8 region
+fixes missed because noseTop required y>.24 but nose top is y<=.243.
+Fixed at source: paint shader remaps nose UVs to a clean livery strip
+(u .418) keeping team-colour/chevron/black bands by v, lettering gone.
+White dash posts = driver mesh / boot material (boot uppers, .62 vertex
+colour on white base, x .43-.62 either side of dash); hiding boot removed
+them, hiding suit/tank/steel/alu/frame did not. Boot now charcoal
+(0x4a4e55) + toe/sole/strap/scuff detail shader. Thighs darker: overlay
+suit 0x525963->0x2f343c with weave/seam shader, cloth leg darkening
+.68->.84 wider region. Driver: suit env down, back vent-mesh panel + hem
+dirt. Gloves: darker leather colours, crease/seam shaders. Seat: shell/
+insert darker (0x23262c/0x424953) + weave/stitch shaders. Cockpit: tank
+darker, dash housing matte, dash glass roughness .3. Frames
+out/stage9-{cockpit,chase,pack}.png, errors [], 568/584/691 calls,
+1.89/1.90/2.13M tris. Physics unchanged (node src/test.mjs: race 0-60
+3.75 s, vmax 107, 1.68 g, AI 3 laps all finish levels 0-2, 0.0%
+off-track; rental vmax 71, 1.24 g). Built 9.32 MB, sha256 7b55bb9e...,
+copied to index.html, kerbside-source/index.html and
+~/workspace/your_files/go-kart-game/index.html (+ stage9 shots,
+shot-driving/cockpit updated). NOT uploaded (approval declined; Aman
+deploys). Honest limits: boots still read as dark posts either side of
+dash (correct geometry, now charcoal); thighs still blue-grey columns
+centre cockpit, darker; nose chevron band is straight across, no sponsor
+text on nose by design now.
+
+## Final note (27 Dec 2026, wrap-up — stage 9 is the shipped build)
+Stage 9 is the current best and final build; no new material work.
+`index.html` copies are in sync (md5 904546564b81aec91e5e53f435bb1e73:
+`index.html`, `kerbside/kerbside-source/index.html`,
+`~/workspace/your_files/go-kart-game/index.html`). Stage 9 screenshots
+(`out/stage9-{cockpit,chase,pack}.png`) prove no regression vs stage 8.
+Final score **8.3/10** vs `reference/kartkraft1.jpg` (=10), reviewed at
+stage 8 in REVIEW14; stage 9 is an unreviewed material fix (nose
+lettering removed at source, boots/thighs/seat/gloves darkened) and
+claims no new score. Honest ceiling ~8.4/10, only with correct
+execution of REVIEW14 fixes 1–3. Remaining tells: halftone-print suit
+and barcode-striped helmet (no fabric weave, visor hardware or
+clearcoat), padded-chair seat instead of thin pale shell, mitten
+gloves / floating dash / radial-stripe tyre sidewalls in cockpit,
+ghost halo + no DOF/motion blur/grain in post, mannequin people /
+silhouette car / cut-out trees in environment. Full note:
+REVIEW15-FINAL.md. Shipped: https://kerbside-karting.vercel.app and
+https://github.com/amanunreal/go-kart (repo-export/ is the pushed
+source; `npm install && node build.mjs` rebuilds `out/kerbside.html`,
+`node src/test.mjs` runs the physics proof).

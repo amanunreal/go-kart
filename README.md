@@ -5,6 +5,11 @@ KartKraft-inspired chase/cockpit cameras, pack racing against AI rivals, lap tim
 
 **Play it:** https://kerbside-karting.vercel.app
 
+Final build (stage 9, 27 Dec 2026). Reviewed realism 8.3/10 against a
+KartKraft reference frame (stage 8, `docs/REVIEW14.md`); stage 9 is an
+unreviewed material fix — see `docs/REVIEW15-FINAL.md` for the final
+note, ceiling (~8.4) and remaining tells.
+
 ## Controls
 
 - `W` / `↑` — throttle
@@ -40,7 +45,8 @@ Open `out/kerbside.html` in a browser, or serve/deploy it as a static file.
 - `build.mjs` — single-file HTML packer (esbuild + glTF quantize + gzip/base64 assets)
 - `assets/track.json`, `assets/kart.json` — track/kart data used by the build
 - `shot.mjs`, `shot-fixed.mjs` — headless screenshot harnesses
-- `docs/` — canonical-build notes and realism review reports
+- `docs/` — canonical-build notes (`CANONICAL.md`) and realism reviews
+  (`REVIEW14.md`, `REVIEW15-FINAL.md`, `TOP_REVIEW.md`)
 - `realistic-karting-prompt.md` — the original build brief
 
 ## Binary assets
