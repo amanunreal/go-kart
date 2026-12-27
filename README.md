@@ -7,7 +7,8 @@ KartKraft-inspired chase/cockpit cameras, pack racing against AI rivals, lap tim
 
 Final build (stage 9, 27 Dec 2026). Reviewed realism 8.3/10 against a
 KartKraft reference frame (stage 8, `docs/REVIEW14.md`); stage 9 is an
-unreviewed material fix — see `docs/REVIEW15-FINAL.md` for the final
+unreviewed material fix, and the sky, lighting, image pipeline and tyre model
+were rebuilt after it, also not yet re-reviewed — see `docs/REVIEW15-FINAL.md` for the final
 note, ceiling (~8.4) and remaining tells.
 
 ## Controls
@@ -34,10 +35,16 @@ node build.mjs   # auto-restores binary assets, then builds
 
 Open `out/kerbside.html` in a browser, or serve/deploy it as a static file.
 
+## Tyres
+
+Each tyre has its own tread temperature, shown bottom right during a race. Sliding
+heats the tread; air and road cool it. `tyreGrip(T)` in `src/sim.js` turns the
+temperature into grip, for you and for the AI. Check changes with `npm test`.
+
 ## Layout
 
 - `src/` — game code: `main.js` (loop/cameras/HUD), `sim.js` (kart physics + AI),
-  `world.js` (track/environment), `kartview.js` (kart/driver rendering),
+  `world.js` (track/environment), `sky.js` (physical sky, clouds and environment light), `kartview.js` (kart/driver rendering),
   `audio.js`, `fx.js`, `index.html` (shell/HUD markup)
 - `blender/` — Blender Python that generates the kart, world, track, vegetation,
   liveries and textures (`kart.py`, `world.py`, `track.py`, `textures.py`,

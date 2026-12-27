@@ -90,11 +90,21 @@ const TF = 0.50, TR = 0.585, LF = 0.60, LR = 0.45, WB = LF + LR, HCG = 0.27, RW 
 const WX = [LF, LF, -LR, -LR], WY = [TF, -TF, TR, -TR];
 const SURF_MU = [1, 0.93, 0.50], SURF_DRAG = [0.018, 0.03, 0.16];
 
+const ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+// Grip multiplier for a tread temperature in deg C: full grip from 70 to 95, 14% down stone cold, 18% down when cooked.
+export function tyreGrip(T) {
+  return 1 - 0.14 * (1 - ease(24, 70, T)) - 0.18 * ease(95, 140, T);
+}
+// Load change from the road surface, -1..1: long waves in the asphalt, short ripple, and the ribs cut into the kerbs.
+const rough = (x, y, g) => g === 1 ? Math.sin((x + y) * 8.9) * 0.16 : (Math.sin(x * 2.1 + 1.7 * Math.sin(y * 0.9)) * Math.sin(y * 1.9 + x * 0.4) + 0.6 * Math.sin(x * 6.7 - y * 3.1) * Math.sin(y * 7.3 + 1)) * (g === 2 ? 0.20 : 0.035);
+const AIR = 24, TREAD = 210; // air temperature, deg C; heat capacity of the working tread, J/K
+
 export class Kart {
   constructor(track, cls, id) {
     this.track = track; this.cls = cls; this.id = id;
     this.mu = 1; this.pow = 1; this.assist = true;
     this.fz = [0, 0, 0, 0]; this.slip = [0, 0, 0, 0]; this.surf = [0, 0, 0, 0]; this.wrot = [0, 0, 0, 0]; this._s = [0, 0, 0];
+    this.temp = [46, 46, 46, 46]; this.grip = 1; // tread temperatures, and the grip of the weaker axle
     this.place(0, 0, 0);
     this.lap = 0; this.laps = []; this.best = Infinity; this.lapT = 0; this.finish = 0; this.pos = 1;
   }
@@ -105,7 +115,7 @@ export class Kart {
   get speed() { return Math.hypot(this.vx, this.vy); }
   // in: {steer:-1..1 (left +), thr, brk, analog}
   step(dt, inp) {
-    const T = this.track, c = this.cls, v = Math.max(0, this.vx), mu0 = c.mu * this.mu;
+    const T = this.track, c = this.cls, v = Math.max(0, this.vx), mu0 = c.mu * this.mu * this.grip;
     const beta = this.vx > 3 ? Math.atan2(this.vy, this.vx) : 0, analog = inp.analog; let want;
     if (inp.raw != null) want = clamp(inp.raw, -0.5, 0.5);
     else {
@@ -129,7 +139,7 @@ export class Kart {
     for (let i = 0; i < 4; i += 2) { // an unloaded wheel hands its load across the axle
       if (F[i] < 0) { F[i + 1] += F[i]; F[i] = 0; } if (F[i + 1] < 0) { F[i] += F[i + 1]; F[i + 1] = 0; } F[i] = Math.max(0, F[i]); F[i + 1] = Math.max(0, F[i + 1]);
     }
-    let fx = 0, fy = 0, mz = 0, rearFx = 0, kst = 0, bump = 0, off = 0;
+    let fx = 0, fy = 0, mz = 0, gf = 0, gr = 0, rearFx = 0, kst = 0, bump = 0, off = 0;
     const tk = Math.tan(this.steer), ack = tk * TF / WB, dl = Math.atan(tk / (1 - ack)), dr = Math.atan(tk / (1 + ack)), s = this._s;
     const wv = this.w * RW;
     for (let i = 0; i < 4; i++) {
@@ -138,16 +148,20 @@ export class Kart {
       const ux = this.vx - this.r * py, uy = this.vy + this.r * px, d = i === 0 ? dl : i === 1 ? dr : 0, cd = Math.cos(d), sd = Math.sin(d);
       const lx = ux * cd + uy * sd, ly = -ux * sd + uy * cd, den = Math.max(3, Math.abs(lx)), g = s[1];
       if (g === 2) off++;
-      const mu = mu0 * SURF_MU[g] * (1.06 - 0.06 * F[i] / (W / 4)), Fm = mu * F[i], kp = g === 2 ? 0.22 : 0.085, ap = g === 2 ? 0.24 : 0.105;
+      const tg = tyreGrip(this.temp[i]); if (i < 2) gf += tg / 2; else gr += tg / 2; F[i] *= 1 + rough(wx, wy, g) * Math.min(1, v / 6);
+      const mu = c.mu * this.mu * tg * SURF_MU[g] * (1.06 - 0.06 * F[i] / (W / 4)), Fm = mu * F[i], kp = g === 2 ? 0.22 : 0.085, ap = g === 2 ? 0.24 : 0.105;
       const sx = i > 1 ? (wv - lx) / den / kp : 0, sy = -ly / den / ap, q = Math.hypot(sx, sy) + 1e-6, f = Fm * Math.sin(1.5 * Math.atan(1.73 * q));
       let Fx = f * sx / q, Fy = f * sy / q; this.slip[i] = q;
+      // sliding power heats the tread, moving air and the road cool it; in gross wheelspin most heat leaves with the smoke, and above 100 C the surface tears off and takes heat with it
+      const vs = Math.hypot(sx * kp, sy * ap) * den, hot = Math.max(0, this.temp[i] - 100), heat = f * vs / (1 + vs / 2) * (g === 2 ? 0.36 : 0.90);
+      this.temp[i] += (heat - (this.temp[i] - AIR) * (1.3 + 0.125 * v) - 0.6 * hot * hot) / TREAD * dt;
       if (i > 1) { rearFx += Fx; kst += Fm * 2.6 / kp / den; }
       Fx -= SURF_DRAG[g] * F[i] * clamp(lx, -1, 1) * (g === 2 ? 1 + Math.abs(lx) * 0.02 : 1);
       const bx = Fx * cd - Fy * sd, by = Fx * sd + Fy * cd;
       fx += bx; fy += by; mz += px * by - py * bx;
       if (g === 1) bump += 0.55 * s[2]; else if (g === 2) bump += 0.42;
     }
-    this.off = off; this.bump += (bump * Math.min(1, v / 8) - this.bump) * Math.min(1, dt * 20);
+    this.off = off; this.grip = Math.min(gf, gr); bump += 0.05; this.bump += (bump * Math.min(1, v / 8) - this.bump) * Math.min(1, dt * 20);
     // engine and rear axle (one solid axle for both rear wheels)
     const rpmW = this.w * 60 / (2 * Math.PI) * c.ratio, eng = Math.max(rpmW, this.thr > 0.03 ? c.clutch + (c.clutch * 0.35) * this.thr : c.idle);
     this.rpm += (eng - this.rpm) * Math.min(1, dt * 28);
@@ -230,7 +244,7 @@ export class Driver {
     const tx = T.c[i][0] + T.N[i][0] * off - K.x, ty = T.c[i][1] + T.N[i][1] * off - K.y, al = wrapPi(Math.atan2(ty, tx) - K.yaw), D = Math.hypot(tx, ty);
     const kap = this.kap = 2 * Math.sin(al) / D, beta = v > 3 ? Math.atan2(K.vy, K.vx) : 0;
     this.in.raw = clamp(WB * kap + 0.055 * clamp(kap * v - K.r, -2, 2) + 0.35 * beta, -0.42, 0.42);
-    const ah = (k + 1 + Math.round(v * 0.10 / ds)) % n; let vt = this.prof.v[ah] * (1 - 0.03 * Math.abs(this.bias)); if (K.off > 1) vt = Math.min(vt, 11);
+    const ah = (k + 1 + Math.round(v * 0.10 / ds)) % n; let vt = this.prof.v[ah] * (1 - 0.03 * Math.abs(this.bias)) * Math.sqrt(K.grip); // cold or cooked tyres: slow down for them if (K.off > 1) vt = Math.min(vt, 11);
     const e = vt - v; this.in.thr = e > 0 ? clamp(0.35 + e * 0.8, 0, 1) * ease : e > -0.5 ? 0.25 : 0; this.in.brk = e < -0.6 ? clamp(-e * 0.45, 0, 1) : 0; this.in.rev = false;
     this.stuck = v < 1 ? this.stuck + dt : 0;
     return this.in;

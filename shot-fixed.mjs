@@ -2,18 +2,18 @@
 // Usage: node shot-fixed.mjs [prefix] [trackIndex] [steer] [speed_mps]
 // Places player + rivals deterministically on the racing line, settles cameras
 // with draw() only (physics never ticks), asserts on-track, shoots cockpit+chase 1920x1080.
-import puppeteer from '../../node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js';
+import { chromium } from 'playwright';
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [prefix = 'fixed', idx = 300, steer = 0.18, speed = 14] = process.argv.slice(2);
-const exe = path.join(here, '../../.browsers/chrome/linux-159.0.8154.112/chrome-linux64/chrome');
-const browser = await puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 900000, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1920,1080'] });
-const page = await browser.newPage(); await page.setViewport({ width: 1920, height: 1080 });
+// Uses the installed Chrome and its real GPU; set SOFT=1 for software rendering on a machine without one.
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: process.env.SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-await page.evaluateOnNewDocument(() => { try { localStorage.setItem('kerbside.opt', JSON.stringify({ gfx: 1, cam: 1 })); } catch {} const t = setInterval(() => { if (window.__game) { window.__game.stop = true; clearInterval(t); } }, 1); });
+await page.addInitScript(() => { try { localStorage.setItem('kerbside.opt', JSON.stringify({ gfx: 2, cam: 1 })); } catch {} const t = setInterval(() => { if (window.__game) { window.__game.stop = true; clearInterval(t); } }, 1); });
 const t0 = Date.now();
 await page.goto('file://' + path.join(here, 'out/kerbside.html'), { waitUntil: 'load', timeout: 120000 });
-await page.waitForFunction('window.__game', { timeout: 600000, polling: 1000 });
+await page.waitForFunction('window.__game', null, { timeout: 600000, polling: 1000 });
 console.log('boot ms', Date.now() - t0);
 const pose = await page.evaluate(({ idx, steer, speed }) => {
   const g = __game; g.stop = true; g.opt.rivals = 5; g.start(); g.stop = true;

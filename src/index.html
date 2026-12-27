@@ -52,6 +52,9 @@ button,select{font:inherit;color:inherit}
 #dash b{font-size:84px;line-height:.8}
 #rpm{height:14px;margin-top:10px;background:rgba(20,21,23,.6);position:relative;overflow:hidden}
 #rpm i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(90deg,#f3f1ec 0 70%,#ffd31a 70% 88%,#d8251f 88%)}
+#ty{position:absolute;right:272px;bottom:20px;display:grid;grid-template-columns:auto auto;gap:5px 12px;font-size:17px;line-height:1;text-align:center}
+#ty span{min-width:30px}
+#ty span::before{content:'';display:block;height:26px;width:13px;margin:0 auto 2px;border-radius:3px;background:var(--t,#5aa9e6);box-shadow:0 0 0 2px rgba(20,21,23,.6)}
 #ped{display:flex;gap:4px;margin-top:4px}
 #ped i{flex:1;height:5px;background:#5fc25a;transform-origin:right}
 #ped i+i{background:#d8251f;transform-origin:left}
@@ -76,8 +79,8 @@ button,select{font:inherit;color:inherit}
 #touch button.dn{background:rgba(243,241,236,.45)}
 #tp{position:fixed;right:14px;top:50%;pointer-events:auto;width:52px;height:52px}
 body.touch.play #touch{display:block}
-body.touch #dash{bottom:auto;top:112px}body.touch #dash b{font-size:52px}body.touch #map{display:none}body.touch #tower{display:none}
-@media(max-width:760px){#map{width:150px;height:94px}#tower{display:none}#dash b{font-size:60px}#dash{width:160px}#times b{font-size:32px}#pos b{font-size:40px}#msg{font-size:32px}}
+body.touch #dash{bottom:auto;top:166px}body.touch #ty{display:none}body.touch #dash b{font-size:52px}body.touch #map{display:none}body.touch #tower{display:none}
+@media(max-width:760px){#ty{display:none}#map{width:150px;height:94px}#tower{display:none}#dash b{font-size:60px}#dash{width:160px}#times b{font-size:32px}#pos b{font-size:40px}#msg{font-size:32px}}
 @media(max-height:760px){#menu .keys{font-size:16px}#menu{gap:9px;padding-block:14px}}
 [hidden]{display:none!important}
 </style>
@@ -90,9 +93,10 @@ body.touch #dash{bottom:auto;top:112px}body.touch #dash b{font-size:52px}body.to
   <div id="times"><b id="ht">0:00.00</b><span id="delta"></span><div>Last <span id="hlast">–</span></div><div>Best <span id="hbest">–</span></div></div>
   <canvas id="map" width="480" height="300"></canvas>
   <div id="dash"><b id="hs">0</b> km/h<div id="rpm"><i></i></div><div id="ped"><i></i><i></i></div></div>
+  <div id="ty" role="img" aria-label="Tyre temperatures, degrees Celsius"><span></span><span></span><span></span><span></span></div>
   <div id="msg"></div><div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
 </div>
-<div id="touch"><button data-k="l" style="left:20px" aria-label="Steer left">◀</button><button data-k="r" style="left:122px" aria-label="Steer right">▶</button><button data-k="b" style="right:122px">Brake</button><button data-k="t" style="right:20px">Go</button><button id="tp" style="bottom:auto;left:auto" aria-label="Change camera">Cam</button></div>
+<div id="touch"><button data-k="l" style="left:20px" aria-label="Steer left">◀</button><button data-k="r" style="left:122px" aria-label="Steer right">▶</button><button data-k="b" style="right:122px">Brake</button><button data-k="t" style="right:20px">Go</button><button id="tp" style="position:fixed;left:20px;top:112px;bottom:auto;width:60px;height:60px;font-size:17px" aria-label="Change camera">Cam</button></div>
 <section id="menu" hidden>
   <h1>Kerbside Karting</h1>
   <p id="rec">An 842 m circuit. Follow the dark line and use the kerbs.</p>
