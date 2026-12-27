@@ -1,6 +1,6 @@
 """Trees, grass turf and grass tufts: real geometry rendered in Cycles to sprites."""
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from kit import *;from textures import SUN
+from kit import *
 A=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'assets/');TMP=A+'../out/veg_'
 def setup(w,h,ortho,cam,rot,samples,sun=3.2,sky=1.0,skycol=(.75,.82,1)):
     s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.samples=samples;s.cycles.use_denoising=False;s.render.film_transparent=True

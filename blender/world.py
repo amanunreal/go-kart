@@ -64,7 +64,7 @@ def build():
         q=np.linspace(i-ln,i,3);cs=[(np.array([np.interp(a%n,np.arange(n),c[:,0]),np.interp(a%n,np.arange(n),c[:,1])]),N[int(a)%n]) for a in q];v=[]
         for cp,nn in cs:
             for l in(l0,l1):p=cp+nn*l;v.append((*p,hh(*p)+dz))
-        return obj('mk',v,[(0,1,3,2),(2,3,5,4)],m,smooth=False,col=np.full((6,3),.9))
+        return obj('mk',v,[(0,2,3,1),(2,4,5,3)],m,smooth=False,col=np.full((6,3),.9))
     for a in range(2):
         for b in range(18):
             if (a+b)%2==0:S.append(mark(i0+a*.45,-4.3+b*8.6/18,-4.3+(b+1)*8.6/18,.45))

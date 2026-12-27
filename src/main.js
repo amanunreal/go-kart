@@ -12,7 +12,7 @@ const fmt = s => !isFinite(s) ? '–' : `${Math.floor(s / 60)}:${(s % 60).toFixe
 const lerp = (a, b, k) => a + (b - a) * k, wrap = a => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const touch = matchMedia('(pointer:coarse)').matches; if (touch) document.body.classList.add('touch');
 const opt = Object.assign({ cls: 'race', rivals: 5, level: 0, laps: 3, assist: 1, gfx: touch ? 0 : 2, team: 0, cam: 0 }, store.get('opt', {}));
-const GFX = [{ shadow: 2048, sky: 2048, trees: 700, grass: 0, lod: 18, dpr: 1, ms: 2 }, { shadow: 4096, sky: 4096, trees: 1100, grass: 9000, lod: 30, dpr: 1, ms: 4 }, { shadow: 4096, sky: 4096, trees: 1500, grass: 17000, lod: 42, dpr: 1.5, ms: 4 }];
+const GFX = [{ shadow: 2048, sky: 2048, trees: 700, grass: 0, lod: 18, dpr: 1, ms: 2 }, { shadow: 4096, sky: 4096, trees: 1100, grass: 15000, lod: 30, dpr: 1, ms: 4 }, { shadow: 4096, sky: 4096, trees: 1500, grass: 32000, lod: 42, dpr: 1.5, ms: 4 }];
 let Q = GFX[opt.gfx]; const step = (p, t) => { $('bar').style.clipPath = `inset(0 ${100 - p}% 0 0)`; $('lt').textContent = t; return new Promise(r => setTimeout(r, 20)); };
 
 async function boot() {

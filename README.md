@@ -45,10 +45,11 @@ temperature into grip, for you and for the AI. Check changes with `npm test`.
 
 - `src/` — game code: `main.js` (loop/cameras/HUD), `sim.js` (kart physics + AI),
   `world.js` (track/environment), `sky.js` (physical sky, clouds and environment light), `kartview.js` (kart/driver rendering),
+  `glove.js` (driver's gloves, built from a distance field at load), `wear.js` (tyre marks and stains on the road),
   `audio.js`, `fx.js`, `index.html` (shell/HUD markup)
 - `blender/` — Blender Python that generates the kart, world, track, vegetation,
   liveries and textures (`kart.py`, `world.py`, `track.py`, `textures.py`,
-  `livery.py`, `veg.py`, …)
+  `livery.py`, `veg.py`, `conifer.py`, …)
 - `build.mjs` — single-file HTML packer (esbuild + glTF quantize + gzip/base64 assets)
 - `assets/track.json`, `assets/kart.json` — track/kart data used by the build
 - `shot.mjs`, `shot-fixed.mjs` — headless screenshot harnesses
@@ -65,7 +66,8 @@ automatically restores them into `assets/` before building; you can also run
 `npm run restore-assets` (add `-- --force` to overwrite). Restored binaries are
 gitignored — delete those `.gitignore` lines if you prefer committing binaries
 directly. Assets can also be regenerated from the Blender/Python scripts in
-`blender/`.
+`blender/`. After regenerating one, run `node scripts/pack-asset.mjs <file>` so the
+next build does not restore the old copy.
 
 Excluded only: `node_modules/`, `out/` build output/screenshots, and the
 prebuilt single-file HTML (rebuild it with `node build.mjs`).
